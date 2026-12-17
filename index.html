@@ -93,11 +93,13 @@ const TH={12:`<h3>Bài 12 – Số gần đúng và sai số</h3><ul>
 <li>Mẫu rời rạc: $\\overline{x}=\\dfrac{x_1+x_2+\\dots+x_n}{n}$.</li>
 <li>Bảng tần số: $\\overline{x}=\\dfrac{n_1x_1+n_2x_2+\\dots+n_kx_k}{n}$, $n=n_1+\\dots+n_k$.</li>
 <li>$M_o$: giá trị có tần số lớn nhất. $M_e=Q_2$: giá trị chính giữa mẫu đã sắp xếp.</li></ul>
-<h4>3 bước tìm $Q_1,Q_2,Q_3$ bằng tay từ bảng tần số</h4>
-<p><i>Bước 1:</i> Sắp xếp giá trị tăng dần, lập dòng <b>tần số cộng dồn</b>.<br><i>Bước 2:</i> Tìm vị trí trung vị $Q_2$.<br><i>Bước 3:</i> Chia nửa dưới, nửa trên (nếu $n$ lẻ thì <b>bỏ vị trí chính giữa</b> ra), tìm trung vị từng nửa.</p>
-<p>Ví dụ $n=20$:</p>
-<table class="tb"><tr><th>Giá trị</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>Tần số</th><td>2</td><td>5</td><td>6</td><td>4</td><td>3</td></tr><tr><th>Cộng dồn</th><td>2</td><td>7</td><td>13</td><td>17</td><td>20</td></tr></table>
-<p>• $Q_2$: vị trí 10, 11 → $Q_2=3$.<br>• $Q_1$: nửa dưới vị trí 1–10, trung vị ở vị trí 5, 6 → $Q_1=2$.<br>• $Q_3$: nửa trên vị trí 11–20, trung vị ở vị trí 15, 16 → $Q_3=4$.</p>
+<h4>Cách chia đôi tìm $Q_1,Q_2,Q_3$ (không cần lập cộng dồn)</h4>
+<p><i>Bước 1 – Tìm $Q_2$:</i> lấy $\dfrac{n}{2}$.<br>• $n$ chẵn: $Q_2$ là TB hai số ở vị trí $\dfrac n2$ và $\dfrac n2+1$; mỗi nửa có $h=\dfrac n2$ số.<br>• $n$ lẻ: $Q_2$ ở vị trí $\dfrac{n+1}{2}$; bỏ số này ra, mỗi nửa có $h=\dfrac{n-1}{2}$ số.</p>
+<p><i>Bước 2 – Tìm $Q_1$:</i> nửa dưới là $h$ số đầu tiên, chia đôi tiếp $h$ như bước 1 để được vị trí $Q_1$.</p>
+<p><i>Bước 3 – Tìm $Q_3$:</i> vị trí $Q_3$ = vị trí $Q_1$ + $h$ (nếu $n$ lẻ thì cộng thêm 1 vì đã bỏ số giữa).</p>
+<p><i>Bước 4 – Đọc giá trị:</i> đếm dần theo tần số xem vị trí đó rơi vào giá trị nào.</p>
+<p>Ví dụ $n=20$, bảng: giá trị 1, 2, 3, 4, 5 có tần số 2, 5, 6, 4, 3.</p>
+<p>• $\dfrac{20}{2}=10$ → $Q_2$ là TB vị trí 10, 11; mỗi nửa $h=10$ số.<br>• Nửa dưới 10 số, $\dfrac{10}{2}=5$ → $Q_1$ là TB vị trí 5, 6.<br>• $Q_3$: vị trí $5+10=15$ và $6+10=16$.<br>• Đếm: vị trí 1–2 là 1; 3–7 là 2; 8–13 là 3; 14–17 là 4; 18–20 là 5.<br>→ $Q_1=2$, $Q_2=3$, $Q_3=4$.</p>
 <h4>📱 Bấm Casio cho bảng tần số</h4>${casioTabs('th')}`};
 
 const fm=v=>String(Math.round(v*1000)/1000).replace('.',',');
@@ -109,33 +111,30 @@ function quart(xs,ns){const a=[];xs.forEach((x,i)=>{for(let j=0;j<ns[i];j++)a.pu
 const pos=p=>p.length===1?`vị trí ${p[0]+1}`:`TB vị trí ${p[0]+1} và ${p[1]+1}`;
 function viz(xs,ns){const r=quart(xs,ns);let c=0;const cum=ns.map(k=>c+=k);
  const L={};[['Q₁',r.q1],['Q₂',r.q2],['Q₃',r.q3]].forEach(([nm,p])=>p.forEach(i=>L[i]=nm));
- let h=`<table class="tb"><tr><th>Giá trị</th>${xs.map(x=>`<td>${fm(x)}</td>`).join('')}</tr><tr><th>Tần số</th>${ns.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th>Cộng dồn</th>${cum.map(x=>`<td><b>${x}</b></td>`).join('')}</tr></table>`;
+ let h=`<table class="tb"><tr><th>Giá trị</th>${xs.map(x=>`<td>${fm(x)}</td>`).join('')}</tr><tr><th>Tần số</th>${ns.map(x=>`<td>${x}</td>`).join('')}</tr></table><div style="font-size:14px">Đếm dần: ${xs.map((x,i)=>`vị trí ${(cum[i]-ns[i]+1)}–${cum[i]} là <b>${fm(x)}</b>`).join('; ')}</div>`;
  h+=`<div style="font-size:14px">Xếp ${r.n} giá trị thành một hàng: <span style="color:#1e3a8a">■ nửa dưới</span> · <span style="color:#9a3412">■ nửa trên</span>${r.mid>=0?' · <span style="color:#6b7280">■ ô giữa bị bỏ ra (n lẻ)</span>':''}</div><div class="strip">`;
  r.a.forEach((x,i)=>{const cl=i===r.mid?'mid':(i>=r.hi[0]?'hi':'');h+=`<div class="pp ${cl} ${L[i]&&i!==r.mid?'mk':''} ${L[i]?'mk':''}">${L[i]?`<i>${L[i]}</i>`:''}${fm(x)}<b>${i+1}</b></div>`});
  h+=`</div><ul style="margin:14px 0 0;font-size:15px"><li>$Q_2$: ${pos(r.q2)} → $Q_2=${fm(r.v2)}$</li><li>$Q_1$ (trung vị nửa dưới): ${pos(r.q1)} → $Q_1=${fm(r.v1)}$</li><li>$Q_3$ (trung vị nửa trên): ${pos(r.q3)} → $Q_3=${fm(r.v3)}$</li></ul>`;
  return h}
-const EX=[{x:[1,2,3,4,5],n:[2,5,6,4,3]},{x:[4,5,6,7,8],n:[2,3,5,3,2]}];
-let SW={e:0,st:1,v:{}};
-function swHtml(){const E=EX[SW.e],r=quart(E.x,E.n);let c=0;const cum=E.n.map(k=>c+=k);
- let h=`<details class="sw" ${SW.open?'open':''} ontoggle="SW.open=this.open"><summary>🧭 Tìm tứ phân vị từ bảng tần số — làm từng bước</summary>
- <div style="margin:8px 0">Chọn ví dụ: <button class="tab ${SW.e==0?'on':''}" onclick="SW={e:0,st:1,v:{},open:1};render()">n = 20 (chẵn)</button> <button class="tab ${SW.e==1?'on':''}" onclick="SW={e:1,st:1,v:{},open:1};render()">n = 15 (lẻ)</button></div>
- <div class="stp"><b>Bước 1.</b> Điền dòng <b>tần số cộng dồn</b> (cộng dần tần số từ trái sang phải):
- <table class="tb"><tr><th>Giá trị</th>${E.x.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th>Tần số</th>${E.n.map(x=>`<td>${x}</td>`).join('')}</tr>
- <tr><th>Cộng dồn</th>${cum.map((x,i)=>{const u=SW.v['c'+i]??'';return `<td><input id="swc${i}" inputmode="numeric" value="${u}" class="${u===''?'':(+u===x?'ok':'no')}" oninput="SW.v['c${i}']=this.value"></td>`}).join('')}</tr></table>
- <button class="btn" onclick="swC1()">Kiểm tra bước 1</button> <span id="sw1"></span></div>`;
- if(SW.st>=2)h+=`<div class="stp"><b>Bước 2.</b> Cỡ mẫu $n=${r.n}$ (ô cuối của dòng cộng dồn). ${r.n%2?`$n$ lẻ nên $Q_2$ ở vị trí $\\dfrac{n+1}{2}=${(r.n+1)/2}$; <b>bỏ ô này ra</b>, mỗi nửa còn ${(r.n-1)/2} giá trị.`:`$n$ chẵn nên $Q_2$ là TB vị trí ${r.n/2} và ${r.n/2+1}; mỗi nửa có ${r.n/2} giá trị.`}
- <div class="viz">${viz(E.x,E.n).split('<ul')[0].replace(/<table[\s\S]*?<\/table>/,'').replace(/<i>Q.<\/i>/g,'').replace(/ mk/g,'')}</div>
- <p>Đọc giá trị ở vị trí nào thì nhìn dòng cộng dồn: ví dụ cộng dồn ${cum.slice(0,3).join('; ')} nghĩa là vị trí 1–${cum[0]} là ${E.x[0]}, vị trí ${cum[0]+1}–${cum[1]} là ${E.x[1]}, vị trí ${cum[1]+1}–${cum[2]} là ${E.x[2]}…</p>
- ${SW.st==2?'<button class="btn" onclick="SW.st=3;render()">Sang bước 3 →</button>':''}</div>`;
- if(SW.st>=3)h+=`<div class="stp"><b>Bước 3.</b> Tìm trung vị từng nửa rồi điền kết quả (số thập phân dùng dấu phẩy):<br>
- ${['Q_1','Q_2','Q_3'].map((q,i)=>{const u=SW.v['q'+i]??'',tr=[r.v1,r.v2,r.v3][i];return `$${q}=$ <input id="swq${i}" value="${u}" class="${u===''?'':(Math.abs(+u.replace(',','.')-tr)<1e-9?'ok':'no')}" oninput="SW.v['q${i}']=this.value">`}).join(' &nbsp; ')}
- <button class="btn" id="swk3" onclick="swC3()">Kiểm tra bước 3</button> <span id="sw3"></span>${SW.st>=4?`<div class="viz">${viz(E.x,E.n)}</div><p>✅ Đối chiếu: bấm Casio ($\\text{Med}$, $Q_1$, $Q_3$) với cùng bảng sẽ ra đúng các số này.</p>`:''}</div>`;
+const EX=[{x:[1,2,3,4,5],n:[2,5,6,4,3]},{x:[4,5,6,7,8],n:[2,3,5,3,2]},{x:[5,6,7,8,9,10],n:[4,6,10,9,7,4]},{x:[150,155,160,165,170],n:[2,4,6,5,2]}];
+let SW={e:0,st:0,v:{}};
+function swSteps(r){const n=r.n,odd=n%2,h=odd?(n-1)/2:n/2;const p=a=>a.map(i=>i+1);
+ return [
+ {t:`<b>Bước 1 – Tìm vị trí $Q_2$.</b> $n=${n}$, lấy $\\dfrac n2=${fm(n/2)}$. ${odd?'$n$ lẻ nên $Q_2$ ở vị trí:':'$n$ chẵn nên $Q_2$ là TB hai vị trí:'}`,k:p(r.q2)},
+ {t:`<b>Bước 2 – Tìm vị trí $Q_1$.</b> ${odd?'Bỏ số giữa ra, ':''}mỗi nửa có bao nhiêu số? $h=$`,k:[h]},
+ {t:`Chia đôi tiếp nửa dưới (${h} số đầu): $Q_1$ ở vị trí${r.q1.length>1?' (hai vị trí)':''}:`,k:p(r.q1)},
+ {t:`<b>Bước 3 – Tìm vị trí $Q_3$</b> = vị trí $Q_1$ + ${h}${odd?' + 1':''}:`,k:p(r.q3)},
+ {t:`<b>Bước 4 – Đếm dần theo tần số để đọc giá trị</b> (số thập phân dùng dấu phẩy). $Q_1, Q_2, Q_3$ lần lượt là:`,k:[r.v1,r.v2,r.v3],num:1}]}
+function swHtml(){const E=EX[SW.e],r=quart(E.x,E.n),S=swSteps(r);
+ let h=`<details class="sw" ${SW.open?'open':''} ontoggle="SW.open=this.open"><summary>🧭 Tìm tứ phân vị bằng cách chia đôi — làm từng bước</summary>
+ <div style="margin:8px 0">Chọn ví dụ: ${EX.map((E2,i)=>{const nn=E2.n.reduce((a,b)=>a+b);return `<button class="tab ${SW.e==i?'on':''}" onclick="SW={e:${i},st:0,v:{},open:1};render()">n = ${nn} (${nn%2?'lẻ':'chẵn'})</button>`}).join(' ')}</div>
+ <table class="tb"><tr><th>Giá trị</th>${E.x.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th>Tần số</th>${E.n.map(x=>`<td>${x}</td>`).join('')}</tr></table>`;
+ S.forEach((s,j)=>{if(j>SW.st)return;h+=`<div class="stp">${s.t} ${s.k.map((x,m)=>{const id=j+'_'+m,u=SW.v[id]??'',ok=u!==''&&Math.abs(+u.replace(',','.')-x)<1e-9;return `<input id="sw${id}" inputmode="decimal" value="${u}" class="${u===''?'':(ok?'ok':'no')}">`}).join(s.k.length>1?' và ':'')}
+  ${j===SW.st?` <button class="btn" onclick="swChk(${j})">Kiểm tra</button> <span id="swm${j}" style="color:#c2410c"></span>`:' ✅'}</div>`});
+ if(SW.st>=S.length)h+=`<div class="viz">${viz(E.x,E.n)}</div><p>✅ Hàng ô trên chính là <b>hình minh họa</b> — học sinh có thể vẽ nhanh kiểu này khi $n$ nhỏ. Đối chiếu Casio ($\\text{Med}$, $Q_1$, $Q_3$) sẽ ra đúng các số này.</p>`;
  return h+'</details>'}
-function swC1(){const E=EX[SW.e];let c=0,ok=true;E.n.forEach((k,i)=>{c+=k;SW.v['c'+i]=document.getElementById('swc'+i).value;if(+SW.v['c'+i]!==c||SW.v['c'+i]==='')ok=false});
- if(ok&&SW.st<2)SW.st=2;SW.open=1;render();if(!ok)document.getElementById('sw1').innerHTML='<span style="color:#c2410c">Còn ô chưa đúng: ô sau = ô trước + tần số cột đó.</span>'}
-function swC3(){const E=EX[SW.e],r=quart(E.x,E.n);let ok=true;[r.v1,r.v2,r.v3].forEach((t,i)=>{const u=document.getElementById('swq'+i).value;SW.v['q'+i]=u;if(u===''||Math.abs(+u.replace(',','.')-t)>1e-9)ok=false});
- if(ok)SW.st=4;SW.open=1;render();if(!ok)document.getElementById('sw3').innerHTML='<span style="color:#c2410c">Chưa đúng hết — xem lại hàng tô màu ở bước 2.</span>'}
-
+function swChk(j){const E=EX[SW.e],S=swSteps(quart(E.x,E.n));let ok=true;S[j].k.forEach((x,m)=>{const u=document.getElementById('sw'+j+'_'+m).value;SW.v[j+'_'+m]=u;if(u===''||Math.abs(+u.replace(',','.')-x)>1e-9)ok=false});
+ if(ok)SW.st=j+1;SW.open=1;render();if(!ok)document.getElementById('swm'+j).textContent='Chưa đúng, thử lại nhé.'}
 let B='12',cur=0,S={},retry=null;
 function st(b){if(!S[b]){try{S[b]=JSON.parse(localStorage.getItem('t10_'+b))}catch(e){}if(!S[b]||S[b].length!==30)S[b]=Array.from({length:30},()=>({s:'none',w:[],h:false,everWrong:false}))}return S[b]}
 function save(){try{localStorage.setItem('t10_'+B,JSON.stringify(S[B]))}catch(e){}}
