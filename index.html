@@ -157,7 +157,7 @@ function swHtml(){const E=EX[SW.e],r=quart(E.x,E.n),S=swSteps(r);
 function swChk(j){const E=EX[SW.e],S=swSteps(quart(E.x,E.n));let ok=true;S[j].k.forEach((x,m)=>{const u=document.getElementById('sw'+j+'_'+m).value;SW.v[j+'_'+m]=u;if(u===''||Math.abs(+u.replace(',','.')-x)>1e-9)ok=false});
  if(ok)SW.st=j+1;SW.open=1;render();if(!ok)document.getElementById('swm'+j).textContent='Chưa đúng, thử lại nhé.'}
 
-const SHEET_URL='';
+const SHEET_URL='https://script.google.com/macros/s/AKfycbwMxr3tREheXBpAtDKdyNVPTApN91ZClUaOL1FClgUwGfH6lyGyomyiqIwqL7a8ijg/exec';
 let ME={};try{ME=JSON.parse(localStorage.getItem('t10_me')||'{}')}catch(e){}
 function sendRes(b,first,wrong,round){if(!SHEET_URL)return;const body=JSON.stringify({name:ME.name||'',cls:ME.cls||'',bai:'Bài '+b,first,retry:30-first,wrong:wrong.join(', '),round});
  try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body})}catch(e){}}
