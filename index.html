@@ -314,12 +314,14 @@ function bindFill(Q,s){const P=parseFill(Q),tks=P.flat().filter(t=>typeof t!=='s
 /* ---------- DS ---------- */
 function renderDS(Q,s){s.sel=s.sel||[null,null,null,null];const chk=isDone(s);let h=`<p class="note">Chọn <b>Đ</b> (đúng) hoặc <b>S</b> (sai) cho từng ý rồi bấm Kiểm tra.</p>`;
  Q.it.forEach((it,j)=>{const sel=s.sel[j],ok=chk?(sel===it.v):null;
-  h+=`<div class="dsr ${chk?(ok?'ok':'no'):''}"><div class="row"><span><b>${'abcd'[j]})</b> ${it.s}</span><span class="tf">${[true,false].map(v=>`<button data-j="${j}" data-v="${v?1:0}" class="${chk?(v===it.v?'ok':(sel===v?'no':'')):(sel===v?'on':'')}" ${chk?'disabled':''}>${v?'Đ':'S'}</button>`).join('')}</span></div>${chk?`<div class="ex">${ok?'✅':'❌'} Đáp án: <b>${it.v?'Đúng':'Sai'}</b>. ${it.e}</div>`:''}</div>`});
+  const rw=!chk&&s.s==='retry'&&s.dsw&&s.dsw.includes(j);
+  h+=`<div class="dsr ${chk?(ok?'ok':'no'):(rw?'no':'')}"><div class="row"><span><b>${'abcd'[j]})</b> ${it.s}</span><span class="tf">${[true,false].map(v=>`<button data-j="${j}" data-v="${v?1:0}" class="${chk?(v===it.v?'ok':(sel===v?'no':'')):(sel===v?'on':'')}" ${chk?'disabled':''}>${v?'Đ':'S'}</button>`).join('')}</span></div>${chk?`<div class="ex">${ok?'✅':'❌'} Đáp án: <b>${it.v?'Đúng':'Sai'}</b>. ${it.e}</div>`:(rw?`<div class="ex" style="color:#c2410c">Chưa đúng — hãy chọn lại</div>`:'')}</div>`});
+ if(!chk&&s.s==='retry'&&s.dsw){const hs=s.dsw.map(j=>Q.it[j].h||Q.it[j].e).filter(Boolean);const dh=it=>{if(it.h)return it.h;const e=it.e||'';return e.replace(/\$[^$]*\$/g,'').replace(/[.,;:\s]/g,'').length>=6?e:'Tính lại theo công thức trong phần lý thuyết rồi so sánh với ý đã cho.'};h+=`<div class="box hint"><h4>💡 Gợi ý</h4>${s.dsw.map(j=>`<div style="margin:6px 0"><b>${'abcd'[j]})</b> ${dh(Q.it[j])}</div>`).join('')}<div style="margin-top:8px;font-size:14px;color:#6b7280">Bấm “📖 Xem lại lý thuyết” nếu cần.</div></div>`}
  if(!chk)h+=`<div style="margin-top:10px"><button class="btn pri" id="dsk" ${s.sel.includes(null)?'disabled style="opacity:.5"':''}>Kiểm tra</button></div>`;
  else h+=`<div class="box exp"><b>Em đúng ${s.sel.filter((v,j)=>v===Q.it[j].v).length}/4 ý.</b></div>`;
  return h}
-function bindDS(Q,s){main.querySelectorAll('.tf button').forEach(b=>b.onclick=()=>{s.sel[+b.dataset.j]=b.dataset.v==='1';save();render()});
- const k=document.getElementById('dsk');if(k)k.onclick=()=>{const n=s.sel.filter((v,j)=>v===Q.it[j].v).length;s.s=n===4?'first':'after';if(n<4)s.everWrong=true;s.n=n;save();render()}}
+function bindDS(Q,s){main.querySelectorAll('.tf button').forEach(b=>b.onclick=()=>{s.sel[+b.dataset.j]=b.dataset.v==='1';if(s.dsw)s.dsw=s.dsw.filter(j=>j!==+b.dataset.j);save();render()});
+ const k=document.getElementById('dsk');if(k)k.onclick=()=>{const n=s.sel.filter((v,j)=>v===Q.it[j].v).length;if(n===4){s.s=s.tries?'after':'first'}else if(!s.tries){s.tries=1;s.s='retry';s.dsw=Q.it.map((it,j)=>s.sel[j]===it.v?-1:j).filter(j=>j>=0)}else{s.s='after'}if(n<4)s.everWrong=true;s.n=n;save();render()}}
 /* ---------- main render ---------- */
 function render(){
  const Q=DATA[B][cur],s=st(B)[cur],L='ABCD',N=NQ(),done=isDone(s),tp=Q.type||'mc';
