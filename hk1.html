@@ -92,12 +92,12 @@ function makeDe(no){const r=rng(no*7919+13);
  let mc=[];[[1,4],[2,5],[3,3]].forEach(([lv,n])=>{mc.push(...pick(r,B.MC,n,i=>B.MC[i].lv!==lv||ban.has(i)))});
  const items=[...mc.map(i=>['mc',i]),...ds.map(i=>['ds',i]),...tn.map(i=>['tn',i]),...tl.map(i=>['tl',i])];
  const cnt=(ls.get('hk1_cnt')||0)+1;ls.set('hk1_cnt',cnt);
- return{v:2,cnt,no,items,st:items.map(([k])=>k==='ds'?{s:'none',sel:[null,null,null,null],chk:false}:{s:'none',w:[],h:false,tries:0}),sent:false}}
+ return{v:2,cnt,no,t0:Date.now(),items,st:items.map(([k])=>k==='ds'?{s:'none',sel:[null,null,null,null],chk:false}:{s:'none',w:[],h:false,tries:0}),sent:false}}
 function newNo(){const last=ls.get('hk1_last')||0;let n;do{n=1+Math.floor(Math.random()*999)}while(n===last);return n}
 const done=(s,k)=>k==='mc'||k==='tn'?(s.s==='first'||s.s==='after'||s.s==='shown'):k==='ds'?s.chk:(s.s==='first'||s.s==='after');
 let D=ls.get('hk1_de2');
 if(!D||D.v!==2||!D.items||D.items.length!==20||D.items.every(([k],i)=>done(D.st[i],k)))D=makeDe(newNo());
-if(!D.cnt){D.cnt=1;D.st.forEach((s,i)=>{if(D.items[i][0]==='tl'){if(s.s==='self_ok')s.s='first';else if(s.s==='self_no')s.s='after';else if(s.s==='seen')s.s='none'}})}
+if(!D.t0)D.t0=Date.now();if(!D.cnt){D.cnt=1;D.st.forEach((s,i)=>{if(D.items[i][0]==='tl'){if(s.s==='self_ok')s.s='first';else if(s.s==='self_no')s.s='after';else if(s.s==='seen')s.s='none'}})}
 let cur=D.items.findIndex(([k],i)=>!done(D.st[i],k));if(cur<0)cur=0;
 function save(){ls.set('hk1_de2',D);ls.set('hk1_last',D.no)}save();
 function math(el){if(!window.renderMathInElement)return;try{renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],output:'html',throwOnError:false})}catch(e){}}
@@ -144,6 +144,12 @@ function ucHtml(tk,s,done,ck){const ans=tk.v.split(',').map(Number);const sel=do
  const R=88,C=120;let g=`<svg viewBox="0 0 240 240" width="240" height="240" style="max-width:100%;touch-action:manipulation">`;
  g+=`<line x1="10" y1="${C}" x2="232" y2="${C}" stroke="#94a3b8"/><line x1="${C}" y1="232" x2="${C}" y2="8" stroke="#94a3b8"/><text x="222" y="${C-6}" font-size="11" fill="#64748b">cos</text><text x="${C+5}" y="16" font-size="11" fill="#64748b">sin</text>`;
  g+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#334155" stroke-width="2"/>`;
+ const UCC={0:'1',30:'√3/2',45:'√2/2',60:'1/2',90:'0',120:'−1/2',135:'−√2/2',150:'−√3/2',180:'−1',210:'−√3/2',225:'−√2/2',240:'−1/2',270:'0',300:'1/2',315:'√2/2',330:'√3/2'};const done_lab={};
+ g+=`<text x="${C-12}" y="${C+14}" font-size="11" fill="#334155">O</text>`;
+ sel.forEach(a=>{const r=a*Math.PI/180,x=C+R*Math.cos(r),y=C-R*Math.sin(r),col=done?'#16a34a':'#dc2626';
+  g+=`<line x1="${C}" y1="${C}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="2"/>`;
+  if(a%180!==90)g+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${C}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  const k=Math.round(x);if(a%180!==90&&!done_lab[k]){done_lab[k]=1;g+=`<circle cx="${x}" cy="${C}" r="3" fill="${col}"/><text x="${x}" y="${C+(Math.sin(r)>=0?16:-8)}" font-size="12" font-weight="700" text-anchor="middle" fill="${col}">${UCC[a]}</text>`}});
  UCA.forEach(a=>{const r=a*Math.PI/180,x=C+R*Math.cos(r),y=C-R*Math.sin(r),on=sel.includes(a);
   g+=`<g class="ucp" data-a="${a}" style="cursor:${done?'default':'pointer'}"><circle cx="${x}" cy="${y}" r="14" fill="transparent"/><circle cx="${x}" cy="${y}" r="${on?7:4.5}" fill="${on?(done?'#16a34a':'#dc2626'):'#cbd5e1'}" stroke="${on?'#fff':'#64748b'}" stroke-width="1.5"/>`;
   if(on){const lx=C+(R+20)*Math.cos(r),ly=C-(R+20)*Math.sin(r)+4;g+=`<text x="${lx}" y="${ly}" font-size="12" font-weight="700" text-anchor="middle" fill="${done?'#15803d':'#b91c1c'}">${UCL[a]}</text>`}
@@ -235,9 +241,9 @@ function score(){const r={p1:0,p2:0,p3:0,p4:0,wrong:[]};D.items.forEach(([k,id],
  if(k==='tn'){if(s.s==='first')r.p3++;else r.wrong.push(i+1)}
  if(k==='tl'){if(s.s==='first')r.p4++;else r.wrong.push(i+1)}});return r}
 function summary(){if(!D.items.every(([k],i)=>done(D.st[i],k)))return;const r=score();
- if(!D.sent&&SHEET_URL){try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:ME.name||'',cls:ME.cls||'',bai:'Ôn HK1 – Đề '+D.no,first:r.p1+r.p3+r.p4,retry:r.wrong.length,wrong:r.wrong.join(', '),round:`TN ${r.p1}/12 · Đ/S ${r.p2}/8 ý · TLN ${r.p3}/4 · TL ${r.p4}/2 (${GUIDE()?'có gợi ý':'tự luyện'})`})})}catch(e){}D.sent=true;save()}
+ if(!D.sent&&SHEET_URL){try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:ME.name||'',cls:ME.cls||'',bai:'Ôn HK1 – Đề '+D.no,first:r.p1+r.p3+r.p4,retry:r.wrong.length,wrong:r.wrong.join(', '),dur:(()=>{const s=Math.round(((D.t1||(D.t1=Date.now()))-D.t0)/1000);return Math.floor(s/60)+' phút '+(s%60)+' giây'})(),round:`TN ${r.p1}/12 · Đ/S ${r.p2}/8 ý · TLN ${r.p3}/4 · TL ${r.p4}/2 (${GUIDE()?'có gợi ý':'tự luyện'})`})})}catch(e){}D.sent=true;save()}
  const rows=[['Phần I · Trắc nghiệm (đúng ngay lần đầu)',r.p1,12],['Phần II · Đúng/Sai (số ý đúng)',r.p2,8],['Phần III · Trả lời ngắn (đúng ngay lần đầu)',r.p3,4],['Phần IV · Tự luận (đúng ngay lần đầu)',r.p4,2]];
- let h=`<div class="card sum" style="margin-top:16px"><div style="font-size:20px">🎉 Hoàn thành Đề số ${D.no}</div><div class="bars">${rows.map(([n,a,b])=>`${n}: <b>${a}/${b}</b><div class="bar"><i style="width:${a/b*100}%"></i></div>`).join('')}</div>`;
+ let h=`<div class="card sum" style="margin-top:16px"><div style="font-size:20px">🎉 Hoàn thành Đề số ${D.no}</div><div style="margin-top:6px">⏱ Thời gian làm đề: <b>${(()=>{const s=Math.round(((D.t1||(D.t1=Date.now()))-D.t0)/1000);return Math.floor(s/60)+" phút "+(s%60)+" giây"})()}</b></div><div class="bars">${rows.map(([n,a,b])=>`${n}: <b>${a}/${b}</b><div class="bar"><i style="width:${a/b*100}%"></i></div>`).join('')}</div>`;
  if(r.wrong.length)h+=`<p>Câu cần xem lại: ${r.wrong.join(', ')}</p>`;
  h+=`<button class="btn pri" id="nd2" style="padding:12px 18px;font-size:16px">🔀 Làm đề mới</button></div>`;$('sumbox').innerHTML=h;
  $('nd2').onclick=()=>{D=makeDe(newNo());cur=0;save();render()}}
