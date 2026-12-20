@@ -102,7 +102,7 @@ let cur=D.items.findIndex(([k],i)=>!done(D.st[i],k));if(cur<0)cur=0;
 function save(){ls.set('hk11_de2',D);ls.set('hk11_last',D.no)}save();
 function math(el){if(!window.renderMathInElement)return;try{renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],output:'html',throwOnError:false})}catch(e){}}
 function partOf(i){return PART.find(p=>i>=p[2]&&i<p[3])}
-function num(v){return parseFloat(String(v).trim().replace(/\s/g,'').replace(',','.'))}
+function num(v){let t=String(v).trim().replace(/\s/g,'').replace(/,/g,'.').replace(/−/g,'-');const m=t.match(/^(-?[\d.]+)\/(-?[\d.]+)$/);if(m){const b=parseFloat(m[2]);return b?parseFloat(m[1])/b:NaN}return /^-?[\d.]+$/.test(t)?parseFloat(t):NaN}
 
 const GUIDE=()=>(D.cnt||1)<=3;
 const CONN=['Ta có','Vì','Nên','Suy ra','Mà','Mặt khác','Gọi','Xét','Khi đó','Do đó','Vậy'];
@@ -221,7 +221,7 @@ function render(){const [k,id]=D.items[cur],s=D.st[cur],p=partOf(cur);$('deno').
  $('main').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===Q.a)s.s=(s.w.length||s.h)?'after':'first';else{s.w.push(i);s.s='retry';s.ew=true}save();render()});
  $('main').querySelectorAll('.tf button').forEach(b=>b.onclick=()=>{s.sel[+b.dataset.j]=b.dataset.v==='1';save();render()});
  on('dsk',()=>{s.chk=true;save();render()});
- const chkTN=()=>{const v=num($('tni').value);if(isNaN(v))return;s.last=$('tni').value;if(Math.abs(v-Q.a)<1e-6)s.s=(s.tries||s.h)?'after':'first';else{s.tries++;s.ew=true}save();render()};
+ const chkTN=()=>{const v=num($('tni').value);if(isNaN(v))return;s.last=$('tni').value;if(Math.abs(v-Q.a)<1e-6||(!/^-?[\d.,]+$/.test(String(s.last).trim())&&Math.abs(v-Q.a)<=0.5*Math.pow(10,-((String(Q.a).split('.')[1]||'').length))+1e-9))s.s=(s.tries||s.h)?'after':'first';else{s.tries++;s.ew=true}save();render()};
  on('tnk',chkTN);const ti=$('tni');if(ti&&!ti.disabled){ti.onkeydown=e=>{if(e.key==='Enter')chkTN()};ti.oninput=()=>{s.last=ti.value}}
  on('tns',()=>{s.s='shown';save();render()});
  const nh=$('nh');if(nh)nh.oninput=()=>{s.nh=nh.value;save()};
