@@ -256,6 +256,12 @@ function ucHtml(tk,s,done,ck){const ans=tk.v.split(',').map(Number);const sel=do
  const R=88,C=120;let g=`<svg viewBox="0 0 240 240" width="240" height="240" style="max-width:100%;touch-action:manipulation">`;
  g+=`<line x1="10" y1="${C}" x2="232" y2="${C}" stroke="#94a3b8"/><line x1="${C}" y1="232" x2="${C}" y2="8" stroke="#94a3b8"/><text x="222" y="${C-6}" font-size="11" fill="#64748b">cos</text><text x="${C+5}" y="16" font-size="11" fill="#64748b">sin</text>`;
  g+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#334155" stroke-width="2"/>`;
+ const UCC={0:'1',30:'√3/2',45:'√2/2',60:'1/2',90:'0',120:'−1/2',135:'−√2/2',150:'−√3/2',180:'−1',210:'−√3/2',225:'−√2/2',240:'−1/2',270:'0',300:'1/2',315:'√2/2',330:'√3/2'};const done_lab={};
+ g+=`<text x="${C-12}" y="${C+14}" font-size="11" fill="#334155">O</text>`;
+ sel.forEach(a=>{const r=a*Math.PI/180,x=C+R*Math.cos(r),y=C-R*Math.sin(r),col=done?'#16a34a':'#dc2626';
+  g+=`<line x1="${C}" y1="${C}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="2"/>`;
+  if(a%180!==90)g+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${C}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  const k=Math.round(x);if(a%180!==90&&!done_lab[k]){done_lab[k]=1;g+=`<circle cx="${x}" cy="${C}" r="3" fill="${col}"/><text x="${x}" y="${C+(Math.sin(r)>=0?16:-8)}" font-size="12" font-weight="700" text-anchor="middle" fill="${col}">${UCC[a]}</text>`}});
  UCA.forEach(a=>{const r=a*Math.PI/180,x=C+R*Math.cos(r),y=C-R*Math.sin(r),on=sel.includes(a);
   g+=`<g class="ucp" data-a="${a}" style="cursor:${done?'default':'pointer'}"><circle cx="${x}" cy="${y}" r="14" fill="transparent"/><circle cx="${x}" cy="${y}" r="${on?7:4.5}" fill="${on?(done?'#16a34a':'#dc2626'):'#cbd5e1'}" stroke="${on?'#fff':'#64748b'}" stroke-width="1.5"/>`;
   if(on){const lx=C+(R+20)*Math.cos(r),ly=C-(R+20)*Math.sin(r)+4;g+=`<text x="${lx}" y="${ly}" font-size="12" font-weight="700" text-anchor="middle" fill="${done?'#15803d':'#b91c1c'}">${UCL[a]}</text>`}
